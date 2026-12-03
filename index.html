@@ -1,0 +1,1869 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0b1120" />
+  <title>Portal de Briefing & Onboarding</title>
+
+  <!-- Fontes modernas com fallback seguro -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'Segoe UI', 'Roboto', 'sans-serif'],
+            display: ['Plus Jakarta Sans', 'Inter', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            obsidian: '#0b1120',
+            surface: '#111a2e',
+            elevated: '#162038',
+            accent: {
+              400: '#818cf8',
+              500: '#6366f1',
+              600: '#4f46e5',
+            },
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    :root {
+      color-scheme: dark;
+    }
+
+    html,
+    body {
+      background-color: #0b1120;
+      color: #f8fafc;
+      font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      overflow-x: hidden;
+    }
+
+    /* Fundo sutil com brilho ambiente que NUNCA intercepta cliques */
+    .ambient-backdrop {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      background:
+        radial-gradient(600px circle at 12% 8%, rgba(99, 102, 241, 0.14), transparent 55%),
+        radial-gradient(520px circle at 88% 18%, rgba(16, 185, 129, 0.08), transparent 55%),
+        radial-gradient(700px circle at 50% 100%, rgba(56, 189, 248, 0.07), transparent 60%);
+    }
+
+    /* Contraste obrigatório nos campos de formulário */
+    .field-input {
+      width: 100%;
+      background-color: #1e293b;
+      border: 1px solid #334155;
+      color: #f8fafc;
+      border-radius: 0.75rem;
+      padding: 0.75rem 1rem;
+      font-size: 0.95rem;
+      line-height: 1.5;
+      transition: border-color 0.18s ease, box-shadow 0.18s ease, background-color 0.18s ease;
+      appearance: none;
+      -webkit-appearance: none;
+    }
+
+    .field-input::placeholder {
+      color: #94a3b8;
+      opacity: 1;
+    }
+
+    .field-input:hover {
+      border-color: #475569;
+    }
+
+    .field-input:focus {
+      outline: none;
+      border-color: #818cf8;
+      box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.24);
+      background-color: #1e293b;
+      color: #f8fafc;
+    }
+
+    .field-input.field-error {
+      border-color: #f43f5e;
+      box-shadow: 0 0 0 3px rgba(244, 63, 94, 0.18);
+    }
+
+    /* Regra obrigatória para -webkit-autofill manter contraste dark */
+    input:-webkit-autofill,
+    input:-webkit-autofill:hover,
+    input:-webkit-autofill:focus,
+    textarea:-webkit-autofill,
+    textarea:-webkit-autofill:hover,
+    textarea:-webkit-autofill:focus,
+    select:-webkit-autofill,
+    select:-webkit-autofill:hover,
+    select:-webkit-autofill:focus {
+      -webkit-text-fill-color: #f8fafc !important;
+      -webkit-box-shadow: 0 0 0px 1000px #1e293b inset !important;
+      box-shadow: 0 0 0px 1000px #1e293b inset !important;
+      border: 1px solid #334155 !important;
+      caret-color: #f8fafc !important;
+      transition: background-color 5000s ease-in-out 0s;
+    }
+
+    /* Botões selecionáveis (pills/cards) */
+    .choice-btn {
+      background-color: #1e293b;
+      border: 1px solid #334155;
+      color: #e2e8f0;
+      transition: all 0.16s ease;
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .choice-btn:hover {
+      border-color: #64748b;
+      background-color: #243247;
+    }
+
+    .choice-btn[aria-pressed="true"] {
+      background-color: rgba(99, 102, 241, 0.18);
+      border-color: #818cf8;
+      color: #ffffff;
+      box-shadow: 0 0 0 1px rgba(129, 140, 248, 0.45), 0 6px 20px -8px rgba(99, 102, 241, 0.55);
+    }
+
+    /* Checklist cards */
+    .check-card {
+      background-color: #1e293b;
+      border: 1px solid #334155;
+      transition: all 0.16s ease;
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .check-card:hover {
+      border-color: #475569;
+      background-color: #243247;
+    }
+
+    .check-card[aria-checked="true"] {
+      background-color: rgba(16, 185, 129, 0.12);
+      border-color: rgba(52, 211, 153, 0.65);
+    }
+
+    /* Transição suave entre etapas */
+    .step-panel {
+      animation: fadeSlideIn 0.24s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    @keyframes fadeSlideIn {
+      from {
+        opacity: 0;
+        transform: translateY(8px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* Barra de rolagem discreta */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0b1120;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #334155;
+      border-radius: 999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #475569;
+    }
+
+    /* ============================================================
+       LAYOUT LIMPO DE IMPRESSÃO / PDF
+       ============================================================ */
+    @media print {
+      @page {
+        margin: 14mm;
+        size: A4;
+      }
+
+      html,
+      body {
+        background: #ffffff !important;
+        color: #0f172a !important;
+        font-size: 10.5pt !important;
+        line-height: 1.45 !important;
+      }
+
+      .ambient-backdrop,
+      .no-print,
+      #toast-region {
+        display: none !important;
+      }
+
+      #app-shell {
+        max-width: 100% !important;
+        padding: 0 !important;
+        margin: 0 !important;
+      }
+
+      #summary-card {
+        background: #ffffff !important;
+        border: none !important;
+        box-shadow: none !important;
+        padding: 0 !important;
+        color: #0f172a !important;
+      }
+
+      .print-header-box {
+        border-bottom: 2px solid #0f172a !important;
+        padding-bottom: 12px !important;
+        margin-bottom: 18px !important;
+      }
+
+      .print-section {
+        background: #ffffff !important;
+        border: 1px solid #cbd5e1 !important;
+        border-radius: 8px !important;
+        padding: 12px 14px !important;
+        margin-bottom: 12px !important;
+        break-inside: avoid;
+        page-break-inside: avoid;
+      }
+
+      .print-section-title {
+        color: #1e1b4b !important;
+        border-bottom: 1px solid #e2e8f0 !important;
+        padding-bottom: 6px !important;
+        margin-bottom: 10px !important;
+      }
+
+      .print-label {
+        color: #475569 !important;
+      }
+
+      .print-value {
+        color: #0f172a !important;
+      }
+
+      .print-badge {
+        background: #eef2ff !important;
+        color: #312e81 !important;
+        border: 1px solid #c7d2fe !important;
+      }
+
+      .print-check-done {
+        color: #065f46 !important;
+      }
+
+      .print-check-pending {
+        color: #64748b !important;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-obsidian text-slate-50 selection:bg-indigo-500/30 selection:text-white">
+  <!-- Brilho ambiente estritamente não-interativo -->
+  <div class="ambient-backdrop" aria-hidden="true"></div>
+
+  <!-- Container Principal -->
+  <div id="app-shell" class="relative z-10 mx-auto max-w-3xl px-4 py-6 sm:px-6 sm:py-10">
+
+    <!-- Cabeçalho do Portal -->
+    <header class="no-print mb-6 sm:mb-8">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <div class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-500 to-violet-600 shadow-lg shadow-indigo-500/25 ring-1 ring-white/15">
+            <svg class="h-5 w-5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+            </svg>
+          </div>
+          <div>
+            <span class="inline-block text-[11px] font-semibold uppercase tracking-[0.14em] text-indigo-400">
+              Onboarding Estratégico
+            </span>
+            <h1 class="font-display text-xl font-bold tracking-tight text-white sm:text-2xl">
+              Portal de Briefing &amp; Onboarding
+            </h1>
+          </div>
+        </div>
+
+        <!-- Status de salvamento + limpar rascunho -->
+        <div class="flex items-center gap-2">
+          <div id="autosave-indicator" class="inline-flex items-center gap-1.5 rounded-full border border-slate-700/80 bg-slate-900/80 px-3 py-1.5 text-xs font-medium text-slate-300">
+            <span id="autosave-dot" class="h-2 w-2 rounded-full bg-emerald-400"></span>
+            <span id="autosave-text">Salvo automaticamente</span>
+          </div>
+          <button
+            id="btn-clear-draft"
+            type="button"
+            title="Limpar todas as respostas"
+            class="inline-flex items-center gap-1 rounded-full border border-slate-700/80 bg-slate-900/70 px-3 py-1.5 text-xs font-medium text-slate-400 transition hover:border-rose-500/50 hover:text-rose-300 cursor-pointer"
+          >
+            <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+            </svg>
+            <span class="hidden sm:inline">Limpar</span>
+          </button>
+        </div>
+      </div>
+
+      <p class="mt-3 text-sm leading-relaxed text-slate-400">
+        Preencha as 5 etapas rápidas abaixo para alinharmos sua estratégia de <strong class="font-medium text-slate-200">marketing digital, redes sociais, audiovisual e tráfego pago</strong>. Seu progresso fica salvo automaticamente neste dispositivo.
+      </p>
+    </header>
+
+    <!-- ============================================================
+         WIZARD (5 ETAPAS)
+         ============================================================ -->
+    <main id="wizard-view">
+      <!-- Barra de Progresso e Navegação de Etapas -->
+      <section aria-label="Progresso do briefing" class="no-print mb-6 rounded-2xl border border-slate-800 bg-surface/90 p-4 sm:p-5 shadow-xl shadow-black/20">
+        <div class="mb-3 flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <span id="step-badge" class="inline-flex items-center rounded-lg bg-indigo-500/15 px-2.5 py-1 text-xs font-semibold text-indigo-300 ring-1 ring-inset ring-indigo-500/30">
+              Etapa 1 de 5
+            </span>
+            <span id="step-title-mini" class="text-sm font-semibold text-slate-100">
+              Identidade &amp; Negócio
+            </span>
+          </div>
+          <span id="progress-percent" class="text-xs font-semibold tabular-nums text-indigo-300">20%</span>
+        </div>
+
+        <!-- Barra linear -->
+        <div class="h-2 w-full overflow-hidden rounded-full bg-slate-800">
+          <div
+            id="progress-bar"
+            class="h-full rounded-full bg-gradient-to-r from-indigo-500 via-violet-500 to-emerald-400 transition-all duration-300 ease-out"
+            style="width: 20%"
+          ></div>
+        </div>
+
+        <!-- Indicadores clicáveis das 5 etapas -->
+        <nav aria-label="Etapas do formulário" class="mt-4 grid grid-cols-5 gap-1.5 sm:gap-2">
+          <button type="button" data-goto-step="1" class="step-tab group flex flex-col items-center gap-1 rounded-xl px-1.5 py-2 text-center transition cursor-pointer">
+            <span class="step-num flex h-6 w-6 items-center justify-center rounded-full text-xs font-bold transition">1</span>
+            <span class="step-label hidden text-[11px] font-medium sm:block">Negócio</span>
+          </button>
+          <button type="button" data-goto-step="2" class="step-tab group flex flex-col items-center gap-1 rounded-xl px-1.5 py-2 text-center transition cursor-pointer">
+            <span class="step-num flex h-6 w-6 items-center justify-center rounded-full text-xs font-bold transition">2</span>
+            <span class="step-label hidden text-[11px] font-medium sm:block">Público</span>
+          </button>
+          <button type="button" data-goto-step="3" class="step-tab group flex flex-col items-center gap-1 rounded-xl px-1.5 py-2 text-center transition cursor-pointer">
+            <span class="step-num flex h-6 w-6 items-center justify-center rounded-full text-xs font-bold transition">3</span>
+            <span class="step-label hidden text-[11px] font-medium sm:block">Estética</span>
+          </button>
+          <button type="button" data-goto-step="4" class="step-tab group flex flex-col items-center gap-1 rounded-xl px-1.5 py-2 text-center transition cursor-pointer">
+            <span class="step-num flex h-6 w-6 items-center justify-center rounded-full text-xs font-bold transition">4</span>
+            <span class="step-label hidden text-[11px] font-medium sm:block">Audiovisual</span>
+          </button>
+          <button type="button" data-goto-step="5" class="step-tab group flex flex-col items-center gap-1 rounded-xl px-1.5 py-2 text-center transition cursor-pointer">
+            <span class="step-num flex h-6 w-6 items-center justify-center rounded-full text-xs font-bold transition">5</span>
+            <span class="step-label hidden text-[11px] font-medium sm:block">Acessos</span>
+          </button>
+        </nav>
+      </section>
+
+      <!-- Cartão do Formulário -->
+      <form id="briefing-form" novalidate class="rounded-2xl border border-slate-800 bg-surface p-5 shadow-2xl shadow-black/30 sm:p-8">
+
+        <!-- ========================================================
+             ETAPA 1: IDENTIDADE & NEGÓCIO
+             ======================================================== -->
+        <div id="step-1" class="step-panel space-y-6">
+          <div class="border-b border-slate-800/90 pb-4">
+            <div class="flex items-center gap-2.5">
+              <span class="flex h-8 w-8 items-center justify-center rounded-lg bg-indigo-500/15 text-sm font-bold text-indigo-300 ring-1 ring-indigo-500/30">1</span>
+              <h2 class="font-display text-lg font-bold text-white sm:text-xl">Identidade &amp; Negócio</h2>
+            </div>
+            <p class="mt-1.5 text-sm text-slate-400">
+              Conte um pouco sobre a sua empresa e o que vamos priorizar nos próximos 90 dias.
+            </p>
+          </div>
+
+          <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <div>
+              <label for="empresa" class="mb-1.5 block text-sm font-medium text-slate-200">
+                Nome da empresa / marca <span class="text-rose-400">*</span>
+              </label>
+              <input
+                id="empresa"
+                name="empresa"
+                type="text"
+                autocomplete="organization"
+                placeholder="Ex: Studio Aurora Arquitetura"
+                class="field-input"
+                required
+              />
+              <p id="err-empresa" class="mt-1.5 hidden text-xs font-medium text-rose-400">
+                Informe o nome da empresa ou marca para continuar.
+              </p>
+            </div>
+
+            <div>
+              <label for="responsavel" class="mb-1.5 block text-sm font-medium text-slate-200">
+                Nome do responsável <span class="text-rose-400">*</span>
+              </label>
+              <input
+                id="responsavel"
+                name="responsavel"
+                type="text"
+                autocomplete="name"
+                placeholder="Ex: Camila Mendes"
+                class="field-input"
+                required
+              />
+              <p id="err-responsavel" class="mt-1.5 hidden text-xs font-medium text-rose-400">
+                Informe o nome de quem acompanhará o projeto.
+              </p>
+            </div>
+          </div>
+
+          <div>
+            <label for="instagramSite" class="mb-1.5 block text-sm font-medium text-slate-200">
+              Instagram e/ou site atual
+            </label>
+            <input
+              id="instagramSite"
+              name="instagramSite"
+              type="text"
+              autocomplete="url"
+              placeholder="Ex: @studioaurora • www.studioaurora.com.br"
+              class="field-input"
+            />
+          </div>
+
+          <div>
+            <label for="resumoProduto" class="mb-1.5 block text-sm font-medium text-slate-200">
+              Resumo do que vende e qual o produto/serviço carro-chefe
+            </label>
+            <p class="mb-2 text-xs text-slate-400">
+              Destaque qual oferta gera mais lucro ou que você mais quer escalar agora.
+            </p>
+            <textarea
+              id="resumoProduto"
+              name="resumoProduto"
+              rows="4"
+              placeholder="Ex: Fazemos projetos residenciais e comerciais de alto padrão. Nosso carro-chefe é o projeto completo de interiores (ticket médio R$ 18 mil)..."
+              class="field-input resize-y"
+            ></textarea>
+          </div>
+
+          <div>
+            <div class="mb-2 flex items-baseline justify-between gap-2">
+              <span class="block text-sm font-medium text-slate-200">
+                Principal objetivo nos próximos 90 dias
+              </span>
+              <span class="text-xs text-slate-400">Seleção múltipla</span>
+            </div>
+            <div id="objetivos-group" class="grid grid-cols-1 gap-2.5 sm:grid-cols-2" role="group" aria-label="Principal objetivo nos próximos 90 dias">
+              <button type="button" data-multi="objetivos" data-value="Vender mais" aria-pressed="false" class="choice-btn flex min-h-[48px] items-center justify-between gap-3 rounded-xl px-4 py-3 text-left text-sm font-medium cursor-pointer">
+                <span class="flex items-center gap-2.5">
+                  <span class="text-base" aria-hidden="true">📈</span>
+                  <span>Vender mais</span>
+                </span>
+                <span class="choice-indicator flex h-5 w-5 shrink-0 items-center justify-center rounded-md border border-slate-500/70 text-xs"></span>
+              </button>
+
+              <button type="button" data-multi="objetivos" data-value="Posicionamento/Autoridade" aria-pressed="false" class="choice-btn flex min-h-[48px] items-center justify-between gap-3 rounded-xl px-4 py-3 text-left text-sm font-medium cursor-pointer">
+                <span class="flex items-center gap-2.5">
+                  <span class="text-base" aria-hidden="true">👑</span>
+                  <span>Posicionamento/Autoridade</span>
+                </span>
+                <span class="choice-indicator flex h-5 w-5 shrink-0 items-center justify-center rounded-md border border-slate-500/70 text-xs"></span>
+              </button>
+
+              <button type="button" data-multi="objetivos" data-value="Captar Leads" aria-pressed="false" class="choice-btn flex min-h-[48px] items-center justify-between gap-3 rounded-xl px-4 py-3 text-left text-sm font-medium cursor-pointer">
+                <span class="flex items-center gap-2.5">
+                  <span class="text-base" aria-hidden="true">🎯</span>
+                  <span>Captar Leads</span>
+                </span>
+                <span class="choice-indicator flex h-5 w-5 shrink-0 items-center justify-center rounded-md border border-slate-500/70 text-xs"></span>
+              </button>
+
+              <button type="button" data-multi="objetivos" data-value="Lançamento" aria-pressed="false" class="choice-btn flex min-h-[48px] items-center justify-between gap-3 rounded-xl px-4 py-3 text-left text-sm font-medium cursor-pointer">
+                <span class="flex items-center gap-2.5">
+                  <span class="text-base" aria-hidden="true">🚀</span>
+                  <span>Lançamento</span>
+                </span>
+                <span class="choice-indicator flex h-5 w-5 shrink-0 items-center justify-center rounded-md border border-slate-500/70 text-xs"></span>
+              </button>
+
+              <button type="button" data-multi="objetivos" data-value="Crescer Audiência" aria-pressed="false" class="choice-btn flex min-h-[48px] items-center justify-between gap-3 rounded-xl px-4 py-3 text-left text-sm font-medium sm:col-span-2 cursor-pointer">
+                <span class="flex items-center gap-2.5">
+                  <span class="text-base" aria-hidden="true">📣</span>
+                  <span>Crescer Audiência</span>
+                </span>
+                <span class="choice-indicator flex h-5 w-5 shrink-0 items-center justify-center rounded-md border border-slate-500/70 text-xs"></span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- ========================================================
+             ETAPA 2: PÚBLICO-ALVO & DIFERENCIAIS
+             ======================================================== -->
+        <div id="step-2" class="step-panel hidden space-y-6">
+          <div class="border-b border-slate-800/90 pb-4">
+            <div class="flex items-center gap-2.5">
+              <span class="flex h-8 w-8 items-center justify-center rounded-lg bg-indigo-500/15 text-sm font-bold text-indigo-300 ring-1 ring-indigo-500/30">2</span>
+              <h2 class="font-display text-lg font-bold text-white sm:text-xl">Público-Alvo &amp; Diferenciais</h2>
+            </div>
+            <p class="mt-1.5 text-sm text-slate-400">
+              Entender quem compra de você e o que trava a decisão ajuda a criar anúncios e conteúdos que convertem.
+            </p>
+          </div>
+
+          <div>
+            <label for="clienteIdeal" class="mb-1.5 block text-sm font-medium text-slate-200">
+              Quem é o cliente ideal? (idade, perfil, localização)
+            </label>
+            <textarea
+              id="clienteIdeal"
+              name="clienteIdeal"
+              rows="3"
+              placeholder="Ex: Mulheres e casais de 30 a 50 anos, classe A/B, moradores de São Paulo (Zona Sul/Oeste), que acabaram de comprar imóvel ou vão reformar..."
+              class="field-input resize-y"
+            ></textarea>
+          </div>
+
+          <div>
+            <span class="mb-1.5 block text-sm font-medium text-slate-200">
+              Quais as 3 maiores dores ou objeções antes de comprar?
+            </span>
+            <p class="mb-2.5 text-xs text-slate-400">
+              O que faz o cliente hesitar, adiar ou questionar no WhatsApp / atendimento?
+            </p>
+            <div class="space-y-3">
+              <div class="relative">
+                <span class="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-xs font-bold text-indigo-400">1.</span>
+                <input
+                  id="dor1"
+                  name="dor1"
+                  type="text"
+                  placeholder="Ex: Acha o investimento alto ou compara apenas por preço"
+                  class="field-input pl-9"
+                />
+              </div>
+              <div class="relative">
+                <span class="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-xs font-bold text-indigo-400">2.</span>
+                <input
+                  id="dor2"
+                  name="dor2"
+                  type="text"
+                  placeholder="Ex: Medo de atraso na entrega ou dor de cabeça na execução"
+                  class="field-input pl-9"
+                />
+              </div>
+              <div class="relative">
+                <span class="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-xs font-bold text-indigo-400">3.</span>
+                <input
+                  id="dor3"
+                  name="dor3"
+                  type="text"
+                  placeholder="Ex: Insegurança se o resultado realmente vai valer a pena"
+                  class="field-input pl-9"
+                />
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <label for="diferencial" class="mb-1.5 block text-sm font-medium text-slate-200">
+              Qual o maior diferencial em relação aos concorrentes?
+            </label>
+            <textarea
+              id="diferencial"
+              name="diferencial"
+              rows="3"
+              placeholder="Ex: Entrega garantida em contrato, atendimento próximo direto com os sócios, acompanhamento 100% online ou garantia estendida..."
+              class="field-input resize-y"
+            ></textarea>
+          </div>
+
+          <div>
+            <label for="concorrentes" class="mb-1.5 block text-sm font-medium text-slate-200">
+              Links ou @ de 2 a 3 concorrentes diretos
+            </label>
+            <textarea
+              id="concorrentes"
+              name="concorrentes"
+              rows="3"
+              placeholder="Ex:&#10;@concorrente1&#10;@concorrente2&#10;https://concorrente3.com.br"
+              class="field-input resize-y"
+            ></textarea>
+          </div>
+        </div>
+
+        <!-- ========================================================
+             ETAPA 3: ESTÉTICA, TOM DE VOZ & REFERÊNCIAS
+             ======================================================== -->
+        <div id="step-3" class="step-panel hidden space-y-6">
+          <div class="border-b border-slate-800/90 pb-4">
+            <div class="flex items-center gap-2.5">
+              <span class="flex h-8 w-8 items-center justify-center rounded-lg bg-indigo-500/15 text-sm font-bold text-indigo-300 ring-1 ring-indigo-500/30">3</span>
+              <h2 class="font-display text-lg font-bold text-white sm:text-xl">Estética, Tom de Voz &amp; Referências</h2>
+            </div>
+            <p class="mt-1.5 text-sm text-slate-400">
+              Defina a personalidade visual e verbal da sua marca para acertarmos a linguagem desde o primeiro post.
+            </p>
+          </div>
+
+          <div>
+            <div class="mb-2 flex items-baseline justify-between gap-2">
+              <span class="block text-sm font-medium text-slate-200">
+                Tom de voz da marca
+              </span>
+              <span class="text-xs text-slate-400">Pode combinar mais de um</span>
+            </div>
+            <div id="tomVoz-group" class="flex flex-wrap gap-2.5" role="group" aria-label="Tom de voz da marca">
+              <button type="button" data-multi="tomVoz" data-value="Formal/Corporativo" aria-pressed="false" class="choice-btn inline-flex min-h-[44px] items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-medium cursor-pointer">
+                <span>Formal/Corporativo</span>
+              </button>
+              <button type="button" data-multi="tomVoz" data-value="Jovem/Descontraído" aria-pressed="false" class="choice-btn inline-flex min-h-[44px] items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-medium cursor-pointer">
+                <span>Jovem/Descontraído</span>
+              </button>
+              <button type="button" data-multi="tomVoz" data-value="Técnico/Autoridade" aria-pressed="false" class="choice-btn inline-flex min-h-[44px] items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-medium cursor-pointer">
+                <span>Técnico/Autoridade</span>
+              </button>
+              <button type="button" data-multi="tomVoz" data-value="Próximo/Humanizado" aria-pressed="false" class="choice-btn inline-flex min-h-[44px] items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-medium cursor-pointer">
+                <span>Próximo/Humanizado</span>
+              </button>
+              <button type="button" data-multi="tomVoz" data-value="Sofisticado/Luxo" aria-pressed="false" class="choice-btn inline-flex min-h-[44px] items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-medium cursor-pointer">
+                <span>Sofisticado/Luxo</span>
+              </button>
+            </div>
+          </div>
+
+          <div>
+            <label for="naoQuer" class="mb-1.5 block text-sm font-medium text-slate-200">
+              O que a marca NÃO quer de jeito nenhum na comunicação?
+            </label>
+            <textarea
+              id="naoQuer"
+              name="naoQuer"
+              rows="3"
+              placeholder="Ex: Dancinhas, humor forçado, gírias excessivas, promessas milagrosas, artes poluídas ou falar de política..."
+              class="field-input resize-y"
+            ></textarea>
+          </div>
+
+          <div>
+            <label for="referencias" class="mb-1.5 block text-sm font-medium text-slate-200">
+              Links ou @ de perfis que você admira (referências visuais ou de conteúdo)
+            </label>
+            <textarea
+              id="referencias"
+              name="referencias"
+              rows="3"
+              placeholder="Não precisam ser do mesmo nicho! Ex: @referencia1 (gosto da edição de vídeos), @referencia2 (gosto das cores e fontes)..."
+              class="field-input resize-y"
+            ></textarea>
+          </div>
+
+          <div>
+            <span class="mb-2 block text-sm font-medium text-slate-200">
+              Já possui identidade visual (logo, paleta de cores, fontes)?
+            </span>
+            <div class="grid grid-cols-1 gap-2.5 sm:grid-cols-3" role="radiogroup" aria-label="Já possui identidade visual?">
+              <button type="button" data-single="identidadeVisual" data-value="Sim" aria-pressed="false" class="choice-btn flex min-h-[48px] items-center justify-center gap-2 rounded-xl px-4 py-3 text-sm font-medium cursor-pointer">
+                <span>✅ Sim</span>
+              </button>
+              <button type="button" data-single="identidadeVisual" data-value="Não" aria-pressed="false" class="choice-btn flex min-h-[48px] items-center justify-center gap-2 rounded-xl px-4 py-3 text-sm font-medium cursor-pointer">
+                <span>❌ Não</span>
+              </button>
+              <button type="button" data-single="identidadeVisual" data-value="Precisa atualizar" aria-pressed="false" class="choice-btn flex min-h-[48px] items-center justify-center gap-2 rounded-xl px-4 py-3 text-sm font-medium cursor-pointer">
+                <span>✨ Precisa atualizar</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- ========================================================
+             ETAPA 4: AUDIOVISUAL & PRODUÇÃO
+             ======================================================== -->
+        <div id="step-4" class="step-panel hidden space-y-6">
+          <div class="border-b border-slate-800/90 pb-4">
+            <div class="flex items-center gap-2.5">
+              <span class="flex h-8 w-8 items-center justify-center rounded-lg bg-indigo-500/15 text-sm font-bold text-indigo-300 ring-1 ring-indigo-500/30">4</span>
+              <h2 class="font-display text-lg font-bold text-white sm:text-xl">Audiovisual &amp; Produção</h2>
+            </div>
+            <p class="mt-1.5 text-sm text-slate-400">
+              Vamos alinhar como serão feitas as captações de vídeo, fotos e envio de bastidores.
+            </p>
+          </div>
+
+          <div>
+            <span class="mb-2 block text-sm font-medium text-slate-200">
+              Quem vai aparecer nos vídeos?
+            </span>
+            <div class="grid grid-cols-1 gap-2.5 sm:grid-cols-2" role="radiogroup" aria-label="Quem vai aparecer nos vídeos?">
+              <button type="button" data-single="quemAparece" data-value="Dono/Sócio" aria-pressed="false" class="choice-btn flex min-h-[48px] items-center justify-between gap-2 rounded-xl px-4 py-3 text-left text-sm font-medium cursor-pointer">
+                <span>👤 Dono/Sócio</span>
+                <span class="single-dot h-4 w-4 rounded-full border border-slate-500"></span>
+              </button>
+              <button type="button" data-single="quemAparece" data-value="Equipe" aria-pressed="false" class="choice-btn flex min-h-[48px] items-center justify-between gap-2 rounded-xl px-4 py-3 text-left text-sm font-medium cursor-pointer">
+                <span>👥 Equipe</span>
+                <span class="single-dot h-4 w-4 rounded-full border border-slate-500"></span>
+              </button>
+              <button type="button" data-single="quemAparece" data-value="Ninguém/Locução" aria-pressed="false" class="choice-btn flex min-h-[48px] items-center justify-between gap-2 rounded-xl px-4 py-3 text-left text-sm font-medium cursor-pointer">
+                <span>🎙️ Ninguém/Locução</span>
+                <span class="single-dot h-4 w-4 rounded-full border border-slate-500"></span>
+              </button>
+              <button type="button" data-single="quemAparece" data-value="A definir" aria-pressed="false" class="choice-btn flex min-h-[48px] items-center justify-between gap-2 rounded-xl px-4 py-3 text-left text-sm font-medium cursor-pointer">
+                <span>🤔 A definir</span>
+                <span class="single-dot h-4 w-4 rounded-full border border-slate-500"></span>
+              </button>
+            </div>
+          </div>
+
+          <div>
+            <label for="melhorHorario" class="mb-1.5 block text-sm font-medium text-slate-200">
+              Melhor dia e período da semana para gravações presenciais ou envio de materiais
+            </label>
+            <input
+              id="melhorHorario"
+              name="melhorHorario"
+              type="text"
+              placeholder="Ex: Terças e quintas pela manhã (9h às 12h) ou sexta à tarde"
+              class="field-input"
+            />
+          </div>
+
+          <div>
+            <span class="mb-2 block text-sm font-medium text-slate-200">
+              Já possui banco de fotos e vídeos?
+            </span>
+            <div class="grid grid-cols-1 gap-2.5 sm:grid-cols-2" role="radiogroup" aria-label="Já possui banco de fotos e vídeos?">
+              <button type="button" data-single="bancoMidia" data-value="Sim" aria-pressed="false" class="choice-btn flex min-h-[48px] items-center justify-between gap-2 rounded-xl px-4 py-3 text-left text-sm font-medium cursor-pointer">
+                <span>📁 Sim, tenho link do Drive</span>
+                <span class="single-dot h-4 w-4 rounded-full border border-slate-500"></span>
+              </button>
+              <button type="button" data-single="bancoMidia" data-value="Não" aria-pressed="false" class="choice-btn flex min-h-[48px] items-center justify-between gap-2 rounded-xl px-4 py-3 text-left text-sm font-medium cursor-pointer">
+                <span>🎬 Não, vamos produzir do zero</span>
+                <span class="single-dot h-4 w-4 rounded-full border border-slate-500"></span>
+              </button>
+            </div>
+
+            <!-- Campo condicional do Link do Drive -->
+            <div id="bancoMidiaLink-wrap" class="mt-3 hidden">
+              <label for="bancoMidiaLink" class="mb-1.5 block text-xs font-medium text-indigo-300">
+                Cole aqui o link do Google Drive / pasta com fotos e vídeos
+              </label>
+              <input
+                id="bancoMidiaLink"
+                name="bancoMidiaLink"
+                type="url"
+                placeholder="https://drive.google.com/drive/folders/..."
+                class="field-input"
+              />
+            </div>
+          </div>
+        </div>
+
+        <!-- ========================================================
+             ETAPA 5: CHECKLIST DE ACESSOS & MATERIAIS
+             ======================================================== -->
+        <div id="step-5" class="step-panel hidden space-y-6">
+          <div class="border-b border-slate-800/90 pb-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2.5">
+                <span class="flex h-8 w-8 items-center justify-center rounded-lg bg-indigo-500/15 text-sm font-bold text-indigo-300 ring-1 ring-indigo-500/30">5</span>
+                <h2 class="font-display text-lg font-bold text-white sm:text-xl">Checklist de Acessos &amp; Materiais</h2>
+              </div>
+              <span id="checklist-counter" class="rounded-full bg-slate-800 px-3 py-1 text-xs font-semibold text-slate-300 ring-1 ring-slate-700">
+                0 de 5 prontos
+              </span>
+            </div>
+            <p class="mt-1.5 text-sm text-slate-400">
+              Marque o que você já separou ou liberou para agilizar o início dos trabalhos. Se faltar algo, não tem problema — alinhamos na reunião!
+            </p>
+          </div>
+
+          <div id="checklist-group" class="space-y-2.5" role="group" aria-label="Checklist de acessos e materiais">
+            <button type="button" role="checkbox" aria-checked="false" data-check="acessoInstagram" class="check-card flex min-h-[54px] w-full items-center gap-3.5 rounded-xl px-4 py-3 text-left cursor-pointer">
+              <span class="check-box flex h-5 w-5 shrink-0 items-center justify-center rounded-md border border-slate-500 bg-slate-900/70 transition"></span>
+              <span class="text-sm font-medium text-slate-100">Acesso ao Instagram / Facebook (ou Business Manager)</span>
+            </button>
+
+            <button type="button" role="checkbox" aria-checked="false" data-check="acessoMetaAds" class="check-card flex min-h-[54px] w-full items-center gap-3.5 rounded-xl px-4 py-3 text-left cursor-pointer">
+              <span class="check-box flex h-5 w-5 shrink-0 items-center justify-center rounded-md border border-slate-500 bg-slate-900/70 transition"></span>
+              <span class="text-sm font-medium text-slate-100">Acesso à Conta de Anúncios (Meta Ads)</span>
+            </button>
+
+            <button type="button" role="checkbox" aria-checked="false" data-check="pastaLogo" class="check-card flex min-h-[54px] w-full items-center gap-3.5 rounded-xl px-4 py-3 text-left cursor-pointer">
+              <span class="check-box flex h-5 w-5 shrink-0 items-center justify-center rounded-md border border-slate-500 bg-slate-900/70 transition"></span>
+              <span class="text-sm font-medium text-slate-100">Pasta com Logo em vetor/PNG e paleta de cores</span>
+            </button>
+
+            <button type="button" role="checkbox" aria-checked="false" data-check="fotosVideos" class="check-card flex min-h-[54px] w-full items-center gap-3.5 rounded-xl px-4 py-3 text-left cursor-pointer">
+              <span class="check-box flex h-5 w-5 shrink-0 items-center justify-center rounded-md border border-slate-500 bg-slate-900/70 transition"></span>
+              <span class="text-sm font-medium text-slate-100">Fotos e vídeos já existentes</span>
+            </button>
+
+            <button type="button" role="checkbox" aria-checked="false" data-check="tabelaPrecos" class="check-card flex min-h-[54px] w-full items-center gap-3.5 rounded-xl px-4 py-3 text-left cursor-pointer">
+              <span class="check-box flex h-5 w-5 shrink-0 items-center justify-center rounded-md border border-slate-500 bg-slate-900/70 transition"></span>
+              <span class="text-sm font-medium text-slate-100">Tabela de preços ou catálogo atualizado</span>
+            </button>
+          </div>
+
+          <div>
+            <label for="observacoesFinais" class="mb-1.5 block text-sm font-medium text-slate-200">
+              Observações finais ou links de pastas (Google Drive / Canva)
+            </label>
+            <textarea
+              id="observacoesFinais"
+              name="observacoesFinais"
+              rows="4"
+              placeholder="Cole links de pastas, datas importantes (promoções, eventos, feriados) ou qualquer detalhe extra que queira compartilhar..."
+              class="field-input resize-y"
+            ></textarea>
+          </div>
+        </div>
+
+        <!-- Barra de Navegação Anterior / Próximo -->
+        <div class="mt-8 flex flex-col-reverse gap-3 border-t border-slate-800/90 pt-6 sm:flex-row sm:items-center sm:justify-between">
+          <button
+            id="btn-prev"
+            type="button"
+            class="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-xl border border-slate-700 bg-slate-800/70 px-5 py-3 text-sm font-semibold text-slate-200 transition hover:border-slate-500 hover:bg-slate-800 hover:text-white disabled:cursor-not-allowed disabled:opacity-40 cursor-pointer"
+          >
+            <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+            </svg>
+            <span>Anterior</span>
+          </button>
+
+          <button
+            id="btn-next"
+            type="button"
+            class="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-xl bg-indigo-500 px-6 py-3 text-sm font-semibold text-white shadow-lg shadow-indigo-500/25 transition hover:bg-indigo-400 active:scale-[0.99] cursor-pointer"
+          >
+            <span id="btn-next-label">Próximo</span>
+            <svg id="btn-next-icon" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+            </svg>
+          </button>
+        </div>
+      </form>
+    </main>
+
+    <!-- ============================================================
+         TELA FINAL: RESUMO ORGANIZADO
+         ============================================================ -->
+    <section id="summary-view" class="hidden step-panel">
+      <!-- Banner de Sucesso (oculto na impressão) -->
+      <div class="no-print mb-5 rounded-2xl border border-emerald-500/30 bg-emerald-500/10 p-4 sm:p-5">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-start gap-3">
+            <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-emerald-500/20 text-emerald-300 ring-1 ring-emerald-500/40">
+              <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+              </svg>
+            </div>
+            <div>
+              <h2 class="font-display text-base font-bold text-white sm:text-lg">
+                Briefing concluído com sucesso!
+              </h2>
+              <p class="mt-0.5 text-sm text-emerald-100/80">
+                Confira o resumo abaixo e escolha como deseja enviar ou salvar.
+              </p>
+            </div>
+          </div>
+
+          <button
+            id="btn-edit-answers"
+            type="button"
+            class="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-slate-700 bg-slate-900/80 px-3.5 py-2 text-xs font-semibold text-slate-200 transition hover:border-indigo-400 hover:text-white cursor-pointer"
+          >
+            <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+            </svg>
+            <span>Editar respostas</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Barra de Ações Principais (oculto na impressão) -->
+      <div class="no-print mb-6 grid grid-cols-1 gap-3 sm:grid-cols-3">
+        <!-- Botão 1: Copiar Resumo Completo -->
+        <button
+          id="btn-copy-summary"
+          type="button"
+          class="inline-flex min-h-[50px] items-center justify-center gap-2 rounded-xl bg-indigo-500 px-4 py-3 text-sm font-semibold text-white shadow-lg shadow-indigo-500/25 transition hover:bg-indigo-400 active:scale-[0.99] cursor-pointer"
+        >
+          <svg class="h-4 w-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+          </svg>
+          <span id="copy-btn-label">Copiar Resumo Completo</span>
+        </button>
+
+        <!-- Botão 2: Enviar pelo WhatsApp -->
+        <a
+          id="btn-whatsapp"
+          href="https://wa.me/"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="inline-flex min-h-[50px] items-center justify-center gap-2 rounded-xl bg-emerald-600 px-4 py-3 text-sm font-semibold text-white shadow-lg shadow-emerald-600/25 transition hover:bg-emerald-500 active:scale-[0.99] cursor-pointer"
+        >
+          <svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M12.031 2C6.506 2 2.01 6.495 2.01 12.02c0 1.765.462 3.488 1.34 5.004L2 22l5.118-1.341a9.97 9.97 0 004.913 1.295h.004c5.524 0 10.02-4.496 10.02-10.02C22.055 6.496 17.556 2 12.031 2zm5.847 14.172c-.246.693-1.434 1.326-1.992 1.409-.509.076-1.153.108-1.86-.117-.428-.136-.978-.318-1.683-.622-2.962-1.279-4.896-4.267-5.044-4.464-.148-.197-1.204-1.602-1.204-3.056 0-1.454.762-2.168 1.033-2.464.27-.295.59-.37.787-.37.197 0 .394.002.566.01.182.009.426-.069.666.509.246.591.837 2.044.911 2.192.074.148.123.32.025.517-.098.197-.148.32-.295.492-.148.172-.311.385-.443.517-.148.148-.302.309-.13.605.172.295.766 1.264 1.644 2.047 1.13 1.008 2.083 1.32 2.378 1.468.295.148.468.123.64-.074.172-.197.739-.862.936-1.158.197-.295.394-.246.665-.148.27.099 1.724.813 2.019.961.295.148.492.222.566.345.074.123.074.714-.172 1.407z" />
+          </svg>
+          <span>Enviar pelo WhatsApp</span>
+        </a>
+
+        <!-- Botão 3: Baixar / Imprimir PDF -->
+        <button
+          id="btn-print-pdf"
+          type="button"
+          class="inline-flex min-h-[50px] items-center justify-center gap-2 rounded-xl border border-slate-700 bg-slate-800 px-4 py-3 text-sm font-semibold text-slate-100 transition hover:border-slate-500 hover:bg-slate-700 active:scale-[0.99] cursor-pointer"
+        >
+          <svg class="h-4 w-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
+          </svg>
+          <span>Baixar / Imprimir PDF</span>
+        </button>
+      </div>
+
+      <!-- Cartão Limpo do Resumo (também usado na Impressão / PDF) -->
+      <article id="summary-card" class="rounded-2xl border border-slate-800 bg-surface p-5 shadow-2xl shadow-black/30 sm:p-8">
+        <div class="print-header-box mb-6 flex flex-wrap items-start justify-between gap-3 border-b border-slate-800 pb-5">
+          <div>
+            <p class="text-xs font-semibold uppercase tracking-widest text-indigo-400 print-label">
+              Briefing &amp; Onboarding de Cliente
+            </p>
+            <h3 id="summary-company-title" class="mt-1 font-display text-2xl font-bold text-white print-value">
+              —
+            </h3>
+            <p id="summary-subtitle" class="mt-1 text-sm text-slate-400 print-label">
+              Responsável: —
+            </p>
+          </div>
+          <div class="text-left sm:text-right">
+            <span class="text-xs text-slate-400 print-label">Gerado em</span>
+            <p id="summary-date" class="text-sm font-medium text-slate-200 print-value">—</p>
+          </div>
+        </div>
+
+        <div id="summary-content" class="space-y-5">
+          <!-- Renderizado dinamicamente via JS -->
+        </div>
+      </article>
+
+      <div class="no-print mt-6 text-center">
+        <button
+          id="btn-new-briefing"
+          type="button"
+          class="inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-xs font-medium text-slate-400 transition hover:text-rose-300 cursor-pointer"
+        >
+          Iniciar um novo briefing em branco
+        </button>
+      </div>
+    </section>
+
+    <!-- Rodapé discreto -->
+    <footer class="no-print mt-8 text-center text-xs text-slate-500">
+      Portal de Briefing &amp; Onboarding • Dados salvos localmente no seu navegador
+    </footer>
+  </div>
+
+  <!-- Região de notificações Toast (estritamente pointer-events-none para nunca bloquear cliques) -->
+  <div id="toast-region" aria-live="polite" class="pointer-events-none fixed inset-x-0 bottom-5 z-50 flex justify-center px-4">
+    <div
+      id="toast-box"
+      class="hidden items-center gap-2 rounded-xl border border-slate-700 bg-slate-900/95 px-4 py-3 text-sm font-medium text-white shadow-2xl shadow-black/50 backdrop-blur"
+    >
+      <span id="toast-icon" class="text-emerald-400">✓</span>
+      <span id="toast-message"></span>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const STORAGE_KEY = 'portal_briefing_onboarding_v1';
+      const TOTAL_STEPS = 5;
+
+      const STEP_META = {
+        1: { title: 'Identidade & Negócio' },
+        2: { title: 'Público-Alvo & Diferenciais' },
+        3: { title: 'Estética, Tom de Voz & Referências' },
+        4: { title: 'Audiovisual & Produção' },
+        5: { title: 'Checklist de Acessos & Materiais' },
+      };
+
+      const CHECKLIST_ITEMS = [
+        { key: 'acessoInstagram', label: 'Acesso ao Instagram / Facebook (ou Business Manager)' },
+        { key: 'acessoMetaAds', label: 'Acesso à Conta de Anúncios (Meta Ads)' },
+        { key: 'pastaLogo', label: 'Pasta com Logo em vetor/PNG e paleta de cores' },
+        { key: 'fotosVideos', label: 'Fotos e vídeos já existentes' },
+        { key: 'tabelaPrecos', label: 'Tabela de preços ou catálogo atualizado' },
+      ];
+
+      function createDefaultState() {
+        return {
+          step: 1,
+          completed: false,
+          data: {
+            empresa: '',
+            responsavel: '',
+            instagramSite: '',
+            resumoProduto: '',
+            objetivos: [],
+            clienteIdeal: '',
+            dor1: '',
+            dor2: '',
+            dor3: '',
+            diferencial: '',
+            concorrentes: '',
+            tomVoz: [],
+            naoQuer: '',
+            referencias: '',
+            identidadeVisual: '',
+            quemAparece: '',
+            melhorHorario: '',
+            bancoMidia: '',
+            bancoMidiaLink: '',
+            checklist: {
+              acessoInstagram: false,
+              acessoMetaAds: false,
+              pastaLogo: false,
+              fotosVideos: false,
+              tabelaPrecos: false,
+            },
+            observacoesFinais: '',
+          },
+        };
+      }
+
+      let state = createDefaultState();
+      let storageAvailable = true;
+      let toastTimer = null;
+      let saveFeedbackTimer = null;
+
+      /* ============================================================
+         SAFE LOCALSTORAGE (try/catch para aba anônima / WebView WhatsApp)
+         ============================================================ */
+      function loadState() {
+        try {
+          const raw = window.localStorage.getItem(STORAGE_KEY);
+          if (!raw) return;
+          const parsed = JSON.parse(raw);
+          if (!parsed || typeof parsed !== 'object') return;
+          const base = createDefaultState();
+          state.step = Number.isInteger(parsed.step) && parsed.step >= 1 && parsed.step <= TOTAL_STEPS ? parsed.step : 1;
+          state.completed = Boolean(parsed.completed);
+          if (parsed.data && typeof parsed.data === 'object') {
+            state.data = Object.assign({}, base.data, parsed.data);
+            state.data.objetivos = Array.isArray(parsed.data.objetivos) ? parsed.data.objetivos : [];
+            state.data.tomVoz = Array.isArray(parsed.data.tomVoz) ? parsed.data.tomVoz : [];
+            state.data.checklist = Object.assign({}, base.data.checklist, parsed.data.checklist || {});
+          }
+        } catch (err) {
+          storageAvailable = false;
+          updateAutosaveBadge(false);
+        }
+      }
+
+      function saveState() {
+        if (!storageAvailable) return;
+        try {
+          window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+          pulseAutosaveBadge();
+        } catch (err) {
+          storageAvailable = false;
+          updateAutosaveBadge(false);
+        }
+      }
+
+      function clearSavedState() {
+        try {
+          window.localStorage.removeItem(STORAGE_KEY);
+        } catch (err) {
+          // Ignora silenciosamente em navegadores restritos
+        }
+      }
+
+      /* ============================================================
+         ELEMENTOS DOM
+         ============================================================ */
+      const els = {
+        wizardView: document.getElementById('wizard-view'),
+        summaryView: document.getElementById('summary-view'),
+        stepBadge: document.getElementById('step-badge'),
+        stepTitleMini: document.getElementById('step-title-mini'),
+        progressPercent: document.getElementById('progress-percent'),
+        progressBar: document.getElementById('progress-bar'),
+        btnPrev: document.getElementById('btn-prev'),
+        btnNext: document.getElementById('btn-next'),
+        btnNextLabel: document.getElementById('btn-next-label'),
+        btnNextIcon: document.getElementById('btn-next-icon'),
+        btnClearDraft: document.getElementById('btn-clear-draft'),
+        btnEditAnswers: document.getElementById('btn-edit-answers'),
+        btnNewBriefing: document.getElementById('btn-new-briefing'),
+        btnCopySummary: document.getElementById('btn-copy-summary'),
+        copyBtnLabel: document.getElementById('copy-btn-label'),
+        btnWhatsapp: document.getElementById('btn-whatsapp'),
+        btnPrintPdf: document.getElementById('btn-print-pdf'),
+        bancoMidiaLinkWrap: document.getElementById('bancoMidiaLink-wrap'),
+        checklistCounter: document.getElementById('checklist-counter'),
+        summaryCompanyTitle: document.getElementById('summary-company-title'),
+        summarySubtitle: document.getElementById('summary-subtitle'),
+        summaryDate: document.getElementById('summary-date'),
+        summaryContent: document.getElementById('summary-content'),
+        autosaveDot: document.getElementById('autosave-dot'),
+        autosaveText: document.getElementById('autosave-text'),
+        toastBox: document.getElementById('toast-box'),
+        toastIcon: document.getElementById('toast-icon'),
+        toastMessage: document.getElementById('toast-message'),
+        errEmpresa: document.getElementById('err-empresa'),
+        errResponsavel: document.getElementById('err-responsavel'),
+      };
+
+      const TEXT_FIELDS = [
+        'empresa',
+        'responsavel',
+        'instagramSite',
+        'resumoProduto',
+        'clienteIdeal',
+        'dor1',
+        'dor2',
+        'dor3',
+        'diferencial',
+        'concorrentes',
+        'naoQuer',
+        'referencias',
+        'melhorHorario',
+        'bancoMidiaLink',
+        'observacoesFinais',
+      ];
+
+      /* ============================================================
+         UI HELPERS
+         ============================================================ */
+      function updateAutosaveBadge(ok) {
+        if (!ok) {
+          els.autosaveDot.className = 'h-2 w-2 rounded-full bg-amber-400';
+          els.autosaveText.textContent = 'Modo sessão (sem cache local)';
+        } else {
+          els.autosaveDot.className = 'h-2 w-2 rounded-full bg-emerald-400';
+          els.autosaveText.textContent = 'Salvo automaticamente';
+        }
+      }
+
+      function pulseAutosaveBadge() {
+        els.autosaveDot.className = 'h-2 w-2 rounded-full bg-indigo-400';
+        els.autosaveText.textContent = 'Salvando...';
+        clearTimeout(saveFeedbackTimer);
+        saveFeedbackTimer = setTimeout(function () {
+          els.autosaveDot.className = 'h-2 w-2 rounded-full bg-emerald-400';
+          els.autosaveText.textContent = 'Salvo automaticamente';
+        }, 450);
+      }
+
+      function showToast(message, type) {
+        clearTimeout(toastTimer);
+        els.toastMessage.textContent = message;
+        if (type === 'error') {
+          els.toastIcon.textContent = '!';
+          els.toastIcon.className = 'flex h-5 w-5 items-center justify-center rounded-full bg-rose-500/20 text-xs font-bold text-rose-400';
+        } else {
+          els.toastIcon.textContent = '✓';
+          els.toastIcon.className = 'flex h-5 w-5 items-center justify-center rounded-full bg-emerald-500/20 text-xs font-bold text-emerald-400';
+        }
+        els.toastBox.classList.remove('hidden');
+        els.toastBox.classList.add('flex');
+        toastTimer = setTimeout(function () {
+          els.toastBox.classList.add('hidden');
+          els.toastBox.classList.remove('flex');
+        }, 3200);
+      }
+
+      function escapeHtml(str) {
+        return String(str || '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function nl2brEscaped(str) {
+        return escapeHtml(str).replace(/\n/g, '<br />');
+      }
+
+      /* ============================================================
+         SINCRONIZAÇÃO DO FORMULÁRIO <-> ESTADO
+         ============================================================ */
+      function hydrateFormFromState() {
+        TEXT_FIELDS.forEach(function (field) {
+          const input = document.getElementById(field);
+          if (input) input.value = state.data[field] || '';
+        });
+
+        // Multi-select buttons
+        document.querySelectorAll('[data-multi]').forEach(function (btn) {
+          const field = btn.getAttribute('data-multi');
+          const value = btn.getAttribute('data-value');
+          const selected = Array.isArray(state.data[field]) && state.data[field].includes(value);
+          btn.setAttribute('aria-pressed', selected ? 'true' : 'false');
+
+          const indicator = btn.querySelector('.choice-indicator');
+          if (indicator) {
+            if (selected) {
+              indicator.innerHTML = '✓';
+              indicator.className = 'choice-indicator flex h-5 w-5 shrink-0 items-center justify-center rounded-md bg-indigo-500 text-xs font-bold text-white border border-indigo-400';
+            } else {
+              indicator.innerHTML = '';
+              indicator.className = 'choice-indicator flex h-5 w-5 shrink-0 items-center justify-center rounded-md border border-slate-500/70 text-xs';
+            }
+          }
+        });
+
+        // Single-select buttons
+        document.querySelectorAll('[data-single]').forEach(function (btn) {
+          const field = btn.getAttribute('data-single');
+          const value = btn.getAttribute('data-value');
+          const selected = state.data[field] === value;
+          btn.setAttribute('aria-pressed', selected ? 'true' : 'false');
+
+          const dot = btn.querySelector('.single-dot');
+          if (dot) {
+            if (selected) {
+              dot.className = 'single-dot h-4 w-4 rounded-full border-4 border-indigo-400 bg-white';
+            } else {
+              dot.className = 'single-dot h-4 w-4 rounded-full border border-slate-500';
+            }
+          }
+        });
+
+        // Campo condicional de link do Drive (Etapa 4)
+        if (state.data.bancoMidia === 'Sim') {
+          els.bancoMidiaLinkWrap.classList.remove('hidden');
+        } else {
+          els.bancoMidiaLinkWrap.classList.add('hidden');
+        }
+
+        // Checklist (Etapa 5)
+        let checkedCount = 0;
+        document.querySelectorAll('[data-check]').forEach(function (btn) {
+          const key = btn.getAttribute('data-check');
+          const isChecked = Boolean(state.data.checklist[key]);
+          if (isChecked) checkedCount += 1;
+          btn.setAttribute('aria-checked', isChecked ? 'true' : 'false');
+
+          const box = btn.querySelector('.check-box');
+          if (box) {
+            if (isChecked) {
+              box.innerHTML = '<svg class="h-3.5 w-3.5 text-slate-950" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" /></svg>';
+              box.className = 'check-box flex h-5 w-5 shrink-0 items-center justify-center rounded-md border border-emerald-400 bg-emerald-400 transition';
+            } else {
+              box.innerHTML = '';
+              box.className = 'check-box flex h-5 w-5 shrink-0 items-center justify-center rounded-md border border-slate-500 bg-slate-900/70 transition';
+            }
+          }
+        });
+
+        els.checklistCounter.textContent = checkedCount + ' de ' + CHECKLIST_ITEMS.length + ' prontos';
+        if (checkedCount === CHECKLIST_ITEMS.length) {
+          els.checklistCounter.className = 'rounded-full bg-emerald-500/15 px-3 py-1 text-xs font-semibold text-emerald-300 ring-1 ring-emerald-500/40';
+        } else {
+          els.checklistCounter.className = 'rounded-full bg-slate-800 px-3 py-1 text-xs font-semibold text-slate-300 ring-1 ring-slate-700';
+        }
+      }
+
+      /* ============================================================
+         NAVEGAÇÃO DO WIZARD
+         ============================================================ */
+      function clearStep1Errors() {
+        const empresaInput = document.getElementById('empresa');
+        const respInput = document.getElementById('responsavel');
+        empresaInput.classList.remove('field-error');
+        respInput.classList.remove('field-error');
+        els.errEmpresa.classList.add('hidden');
+        els.errResponsavel.classList.add('hidden');
+      }
+
+      function validateStep(stepNumber) {
+        if (stepNumber === 1) {
+          clearStep1Errors();
+          let valid = true;
+          let firstInvalid = null;
+
+          if (!state.data.empresa.trim()) {
+            const input = document.getElementById('empresa');
+            input.classList.add('field-error');
+            els.errEmpresa.classList.remove('hidden');
+            valid = false;
+            firstInvalid = firstInvalid || input;
+          }
+          if (!state.data.responsavel.trim()) {
+            const input = document.getElementById('responsavel');
+            input.classList.add('field-error');
+            els.errResponsavel.classList.remove('hidden');
+            valid = false;
+            firstInvalid = firstInvalid || input;
+          }
+
+          if (!valid && firstInvalid) {
+            firstInvalid.focus();
+            showToast('Preencha o nome da empresa e do responsável para avançar.', 'error');
+          }
+          return valid;
+        }
+        return true;
+      }
+
+      function renderView() {
+        if (state.completed) {
+          els.wizardView.classList.add('hidden');
+          els.summaryView.classList.remove('hidden');
+          renderSummary();
+          return;
+        }
+
+        els.summaryView.classList.add('hidden');
+        els.wizardView.classList.remove('hidden');
+
+        // Mostrar apenas a etapa atual
+        for (let i = 1; i <= TOTAL_STEPS; i++) {
+          const panel = document.getElementById('step-' + i);
+          if (panel) {
+            if (i === state.step) {
+              panel.classList.remove('hidden');
+            } else {
+              panel.classList.add('hidden');
+            }
+          }
+        }
+
+        // Progresso
+        const pct = Math.round((state.step / TOTAL_STEPS) * 100);
+        els.stepBadge.textContent = 'Etapa ' + state.step + ' de ' + TOTAL_STEPS;
+        els.stepTitleMini.textContent = STEP_META[state.step].title;
+        els.progressPercent.textContent = pct + '%';
+        els.progressBar.style.width = pct + '%';
+
+        // Tabs das etapas
+        document.querySelectorAll('.step-tab').forEach(function (tab) {
+          const idx = Number(tab.getAttribute('data-goto-step'));
+          const num = tab.querySelector('.step-num');
+          const lbl = tab.querySelector('.step-label');
+
+          if (idx === state.step) {
+            tab.className = 'step-tab group flex flex-col items-center gap-1 rounded-xl bg-indigo-500/15 px-1.5 py-2 text-center ring-1 ring-indigo-500/40 transition cursor-pointer';
+            num.className = 'step-num flex h-6 w-6 items-center justify-center rounded-full bg-indigo-500 text-xs font-bold text-white shadow-sm shadow-indigo-500/40';
+            num.textContent = String(idx);
+            if (lbl) lbl.className = 'step-label hidden text-[11px] font-semibold text-indigo-200 sm:block';
+          } else if (idx < state.step) {
+            tab.className = 'step-tab group flex flex-col items-center gap-1 rounded-xl bg-slate-800/60 px-1.5 py-2 text-center transition hover:bg-slate-800 cursor-pointer';
+            num.className = 'step-num flex h-6 w-6 items-center justify-center rounded-full bg-emerald-500/20 text-xs font-bold text-emerald-300 ring-1 ring-emerald-500/40';
+            num.textContent = '✓';
+            if (lbl) lbl.className = 'step-label hidden text-[11px] font-medium text-slate-300 sm:block';
+          } else {
+            tab.className = 'step-tab group flex flex-col items-center gap-1 rounded-xl px-1.5 py-2 text-center transition hover:bg-slate-800/50 cursor-pointer';
+            num.className = 'step-num flex h-6 w-6 items-center justify-center rounded-full bg-slate-800 text-xs font-bold text-slate-400 ring-1 ring-slate-700';
+            num.textContent = String(idx);
+            if (lbl) lbl.className = 'step-label hidden text-[11px] font-medium text-slate-500 sm:block';
+          }
+        });
+
+        // Botões Anterior / Próximo
+        els.btnPrev.disabled = state.step === 1;
+        if (state.step === TOTAL_STEPS) {
+          els.btnNextLabel.textContent = 'Finalizar e Gerar Resumo';
+          els.btnNext.className = 'inline-flex min-h-[48px] items-center justify-center gap-2 rounded-xl bg-emerald-600 px-6 py-3 text-sm font-semibold text-white shadow-lg shadow-emerald-600/25 transition hover:bg-emerald-500 active:scale-[0.99] cursor-pointer';
+          els.btnNextIcon.innerHTML = '<path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />';
+        } else {
+          els.btnNextLabel.textContent = 'Próximo';
+          els.btnNext.className = 'inline-flex min-h-[48px] items-center justify-center gap-2 rounded-xl bg-indigo-500 px-6 py-3 text-sm font-semibold text-white shadow-lg shadow-indigo-500/25 transition hover:bg-indigo-400 active:scale-[0.99] cursor-pointer';
+          els.btnNextIcon.innerHTML = '<path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />';
+        }
+      }
+
+      function scrollTopSmooth() {
+        try {
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        } catch (err) {
+          window.scrollTo(0, 0);
+        }
+      }
+
+      /* ============================================================
+         GERAÇÃO DO RESUMO (HTML, MARKDOWN E WHATSAPP)
+         ============================================================ */
+      function getFormattedDate() {
+        try {
+          return new Intl.DateTimeFormat('pt-BR', {
+            dateStyle: 'short',
+            timeStyle: 'short',
+          }).format(new Date());
+        } catch (err) {
+          return new Date().toLocaleDateString('pt-BR');
+        }
+      }
+
+      function getDoresList() {
+        return [state.data.dor1, state.data.dor2, state.data.dor3]
+          .map(function (v) { return (v || '').trim(); })
+          .filter(Boolean);
+      }
+
+      function getBancoMidiaDisplay() {
+        if (!state.data.bancoMidia) return 'Não informado';
+        if (state.data.bancoMidia === 'Sim') {
+          const link = (state.data.bancoMidiaLink || '').trim();
+          return link ? 'Sim — ' + link : 'Sim (link não informado ainda)';
+        }
+        return 'Não';
+      }
+
+      function buildMarkdownSummary() {
+        const d = state.data;
+        const dores = getDoresList();
+        const objetivos = d.objetivos.length ? d.objetivos.join(', ') : 'Não informado';
+        const tomVoz = d.tomVoz.length ? d.tomVoz.join(', ') : 'Não informado';
+        const checklistMd = CHECKLIST_ITEMS.map(function (item) {
+          return (d.checklist[item.key] ? '- [x] ' : '- [ ] ') + item.label;
+        }).join('\n');
+
+        const doresMd = dores.length
+          ? dores.map(function (dor, i) { return (i + 1) + '. ' + dor; }).join('\n')
+          : 'Não informado';
+
+        return [
+          '# Portal de Briefing & Onboarding',
+          '**Empresa / Marca:** ' + (d.empresa.trim() || 'Não informado'),
+          '**Responsável:** ' + (d.responsavel.trim() || 'Não informado'),
+          '**Data:** ' + getFormattedDate(),
+          '',
+          '---',
+          '',
+          '## 1. Identidade & Negócio',
+          '- **Instagram / Site atual:** ' + (d.instagramSite.trim() || 'Não informado'),
+          '- **O que vende e carro-chefe:** ' + (d.resumoProduto.trim() || 'Não informado'),
+          '- **Principais objetivos (90 dias):** ' + objetivos,
+          '',
+          '## 2. Público-Alvo & Diferenciais',
+          '- **Cliente ideal:** ' + (d.clienteIdeal.trim() || 'Não informado'),
+          '- **Maiores dores / objeções:**',
+          doresMd,
+          '- **Maior diferencial:** ' + (d.diferencial.trim() || 'Não informado'),
+          '- **Concorrentes diretos:** ' + (d.concorrentes.trim() || 'Não informado'),
+          '',
+          '## 3. Estética, Tom de Voz & Referências',
+          '- **Tom de voz:** ' + tomVoz,
+          '- **O que NÃO quer na comunicação:** ' + (d.naoQuer.trim() || 'Não informado'),
+          '- **Referências admiradas:** ' + (d.referencias.trim() || 'Não informado'),
+          '- **Já possui identidade visual:** ' + (d.identidadeVisual || 'Não informado'),
+          '',
+          '## 4. Audiovisual & Produção',
+          '- **Quem vai aparecer nos vídeos:** ' + (d.quemAparece || 'Não informado'),
+          '- **Melhor dia/período para gravações/envios:** ' + (d.melhorHorario.trim() || 'Não informado'),
+          '- **Banco de fotos/vídeos:** ' + getBancoMidiaDisplay(),
+          '',
+          '## 5. Checklist de Acessos & Materiais',
+          checklistMd,
+          '',
+          '- **Observações finais / Links de pastas:** ' + (d.observacoesFinais.trim() || 'Nenhuma observação adicional'),
+        ].join('\n');
+      }
+
+      function buildWhatsAppText() {
+        const d = state.data;
+        const dores = getDoresList();
+        const objetivos = d.objetivos.length ? d.objetivos.join(', ') : 'Não informado';
+        const tomVoz = d.tomVoz.length ? d.tomVoz.join(', ') : 'Não informado';
+
+        const checklistWa = CHECKLIST_ITEMS.map(function (item) {
+          return (d.checklist[item.key] ? '✅ ' : '⬜ ') + item.label;
+        }).join('\n');
+
+        const doresWa = dores.length
+          ? dores.map(function (dor, i) { return (i + 1) + '. ' + dor; }).join('\n')
+          : 'Não informado';
+
+        return [
+          '📋 *BRIEFING & ONBOARDING*',
+          '*Empresa/Marca:* ' + (d.empresa.trim() || 'Não informado'),
+          '*Responsável:* ' + (d.responsavel.trim() || 'Não informado'),
+          '',
+          '━━━━━━━━━━━━━━━━━━',
+          '*1. IDENTIDADE & NEGÓCIO*',
+          '• *Instagram/Site:* ' + (d.instagramSite.trim() || 'Não informado'),
+          '• *O que vende / Carro-chefe:* ' + (d.resumoProduto.trim() || 'Não informado'),
+          '• *Objetivos (90 dias):* ' + objetivos,
+          '',
+          '*2. PÚBLICO-ALVO & DIFERENCIAIS*',
+          '• *Cliente ideal:* ' + (d.clienteIdeal.trim() || 'Não informado'),
+          '• *Dores/Objeções:*\n' + doresWa,
+          '• *Diferencial:* ' + (d.diferencial.trim() || 'Não informado'),
+          '• *Concorrentes:* ' + (d.concorrentes.trim() || 'Não informado'),
+          '',
+          '*3. ESTÉTICA, TOM DE VOZ & REFERÊNCIAS*',
+          '• *Tom de voz:* ' + tomVoz,
+          '• *O que NÃO quer:* ' + (d.naoQuer.trim() || 'Não informado'),
+          '• *Referências:* ' + (d.referencias.trim() || 'Não informado'),
+          '• *Identidade visual:* ' + (d.identidadeVisual || 'Não informado'),
+          '',
+          '*4. AUDIOVISUAL & PRODUÇÃO*',
+          '• *Quem aparece nos vídeos:* ' + (d.quemAparece || 'Não informado'),
+          '• *Melhor dia/período:* ' + (d.melhorHorario.trim() || 'Não informado'),
+          '• *Banco de fotos/vídeos:* ' + getBancoMidiaDisplay(),
+          '',
+          '*5. CHECKLIST DE ACESSOS & MATERIAIS*',
+          checklistWa,
+          '',
+          '• *Observações / Links:* ' + (d.observacoesFinais.trim() || 'Nenhuma observação adicional'),
+        ].join('\n');
+      }
+
+      function renderSummaryRow(label, valueHtml) {
+        return (
+          '<div class="space-y-1">' +
+            '<dt class="text-xs font-semibold uppercase tracking-wide text-slate-400 print-label">' + escapeHtml(label) + '</dt>' +
+            '<dd class="text-sm leading-relaxed text-slate-100 print-value">' + valueHtml + '</dd>' +
+          '</div>'
+        );
+      }
+
+      function renderBadges(items) {
+        if (!items || !items.length) {
+          return '<span class="text-slate-500 italic">Não informado</span>';
+        }
+        return (
+          '<div class="flex flex-wrap gap-1.5 pt-0.5">' +
+            items.map(function (item) {
+              return '<span class="print-badge inline-flex items-center rounded-lg border border-indigo-500/35 bg-indigo-500/15 px-2.5 py-1 text-xs font-medium text-indigo-200">' + escapeHtml(item) + '</span>';
+            }).join('') +
+          '</div>'
+        );
+      }
+
+      function renderTextOrEmpty(val) {
+        const trimmed = (val || '').trim();
+        if (!trimmed) return '<span class="text-slate-500 italic">Não informado</span>';
+        return nl2brEscaped(trimmed);
+      }
+
+      function renderSummary() {
+        const d = state.data;
+        const dores = getDoresList();
+
+        els.summaryCompanyTitle.textContent = d.empresa.trim() || 'Novo Cliente';
+        els.summarySubtitle.textContent = 'Responsável: ' + (d.responsavel.trim() || 'Não informado');
+        els.summaryDate.textContent = getFormattedDate();
+
+        const doresHtml = dores.length
+          ? '<ol class="list-decimal space-y-1 pl-5">' +
+              dores.map(function (dor) { return '<li>' + escapeHtml(dor) + '</li>'; }).join('') +
+            '</ol>'
+          : '<span class="text-slate-500 italic">Não informado</span>';
+
+        const checklistHtml =
+          '<ul class="space-y-2">' +
+            CHECKLIST_ITEMS.map(function (item) {
+              const done = Boolean(d.checklist[item.key]);
+              return (
+                '<li class="flex items-start gap-2.5 text-sm ' + (done ? 'text-emerald-300 print-check-done' : 'text-slate-400 print-check-pending') + '">' +
+                  '<span class="mt-0.5 shrink-0 font-bold">' + (done ? '✅' : '⬜') + '</span>' +
+                  '<span>' + escapeHtml(item.label) + '</span>' +
+                '</li>'
+              );
+            }).join('') +
+          '</ul>';
+
+        const sections = [
+          {
+            num: '1',
+            title: 'Identidade & Negócio',
+            body:
+              '<dl class="space-y-3.5">' +
+                renderSummaryRow('Instagram / Site atual', renderTextOrEmpty(d.instagramSite)) +
+                renderSummaryRow('O que vende e produto/serviço carro-chefe', renderTextOrEmpty(d.resumoProduto)) +
+                renderSummaryRow('Principal objetivo nos próximos 90 dias', renderBadges(d.objetivos)) +
+              '</dl>',
+          },
+          {
+            num: '2',
+            title: 'Público-Alvo & Diferenciais',
+            body:
+              '<dl class="space-y-3.5">' +
+                renderSummaryRow('Cliente ideal (idade, perfil, localização)', renderTextOrEmpty(d.clienteIdeal)) +
+                renderSummaryRow('3 maiores dores ou objeções antes de comprar', doresHtml) +
+                renderSummaryRow('Maior diferencial em relação aos concorrentes', renderTextOrEmpty(d.diferencial)) +
+                renderSummaryRow('Concorrentes diretos', renderTextOrEmpty(d.concorrentes)) +
+              '</dl>',
+          },
+          {
+            num: '3',
+            title: 'Estética, Tom de Voz & Referências',
+            body:
+              '<dl class="space-y-3.5">' +
+                renderSummaryRow('Tom de voz da marca', renderBadges(d.tomVoz)) +
+                renderSummaryRow('O que a marca NÃO quer na comunicação', renderTextOrEmpty(d.naoQuer)) +
+                renderSummaryRow('Perfis de referência admirados', renderTextOrEmpty(d.referencias)) +
+                renderSummaryRow('Já possui identidade visual?', renderTextOrEmpty(d.identidadeVisual)) +
+              '</dl>',
+          },
+          {
+            num: '4',
+            title: 'Audiovisual & Produção',
+            body:
+              '<dl class="space-y-3.5">' +
+                renderSummaryRow('Quem vai aparecer nos vídeos?', renderTextOrEmpty(d.quemAparece)) +
+                renderSummaryRow('Melhor dia/período para gravações ou envio', renderTextOrEmpty(d.melhorHorario)) +
+                renderSummaryRow('Banco de fotos e vídeos', escapeHtml(getBancoMidiaDisplay())) +
+              '</dl>',
+          },
+          {
+            num: '5',
+            title: 'Checklist de Acessos & Materiais',
+            body:
+              '<div class="space-y-4">' +
+                checklistHtml +
+                '<div class="border-t border-slate-800/90 pt-3.5">' +
+                  '<dl>' +
+                    renderSummaryRow('Observações finais e links de pastas', renderTextOrEmpty(d.observacoesFinais)) +
+                  '</dl>' +
+                '</div>' +
+              '</div>',
+          },
+        ];
+
+        els.summaryContent.innerHTML = sections.map(function (sec) {
+          return (
+            '<section class="print-section rounded-xl border border-slate-800/90 bg-slate-900/50 p-4 sm:p-5">' +
+              '<h4 class="print-section-title mb-3.5 flex items-center gap-2 border-b border-slate-800 pb-2.5 font-display text-sm font-bold tracking-wide text-indigo-300">' +
+                '<span class="inline-flex h-6 w-6 items-center justify-center rounded-md bg-indigo-500/15 text-xs font-bold text-indigo-300 ring-1 ring-indigo-500/30">' + sec.num + '</span>' +
+                '<span>' + escapeHtml(sec.title) + '</span>' +
+              '</h4>' +
+              sec.body +
+            '</section>'
+          );
+        }).join('');
+
+        // Atualiza dinamicamente o link do WhatsApp com o resumo completo
+        const waText = buildWhatsAppText();
+        els.btnWhatsapp.setAttribute('href', 'https://wa.me/?text=' + encodeURIComponent(waText));
+      }
+
+      /* ============================================================
+         COPIAR COM FALLBACK ROBUSTO
+         ============================================================ */
+      function fallbackCopyText(text) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.top = '-9999px';
+        ta.style.left = '-9999px';
+        document.body.appendChild(ta);
+        ta.select();
+        ta.setSelectionRange(0, text.length);
+        let ok = false;
+        try {
+          ok = document.execCommand('copy');
+        } catch (err) {
+          ok = false;
+        }
+        document.body.removeChild(ta);
+        return ok;
+      }
+
+      function handleCopySummary() {
+        const markdown = buildMarkdownSummary();
+
+        function onSuccess() {
+          els.copyBtnLabel.textContent = 'Resumo Copiado! ✓';
+          showToast('Resumo completo copiado em Markdown!', 'success');
+          setTimeout(function () {
+            els.copyBtnLabel.textContent = 'Copiar Resumo Completo';
+          }, 2400);
+        }
+
+        if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+          navigator.clipboard.writeText(markdown).then(onSuccess).catch(function () {
+            if (fallbackCopyText(markdown)) {
+              onSuccess();
+            } else {
+              showToast('Não foi possível copiar automaticamente. Tente novamente.', 'error');
+            }
+          });
+        } else {
+          if (fallbackCopyText(markdown)) {
+            onSuccess();
+          } else {
+            showToast('Não foi possível copiar automaticamente. Tente novamente.', 'error');
+          }
+        }
+      }
+
+      /* ============================================================
+         EVENT LISTENERS
+         ============================================================ */
+      function bindEvents() {
+        // Campos de texto
+        TEXT_FIELDS.forEach(function (field) {
+          const input = document.getElementById(field);
+          if (!input) return;
+          input.addEventListener('input', function () {
+            state.data[field] = input.value;
+            if (field === 'empresa' && input.value.trim()) {
+              input.classList.remove('field-error');
+              els.errEmpresa.classList.add('hidden');
+            }
+            if (field === 'responsavel' && input.value.trim()) {
+              input.classList.remove('field-error');
+              els.errResponsavel.classList.add('hidden');
+            }
+            saveState();
+          });
+        });
+
+        // Seleção múltipla (Objetivos e Tom de Voz)
+        document.querySelectorAll('[data-multi]').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            const field = btn.getAttribute('data-multi');
+            const value = btn.getAttribute('data-value');
+            const list = Array.isArray(state.data[field]) ? state.data[field].slice() : [];
+            const idx = list.indexOf(value);
+            if (idx >= 0) {
+              list.splice(idx, 1);
+            } else {
+              list.push(value);
+            }
+            state.data[field] = list;
+            hydrateFormFromState();
+            saveState();
+          });
+        });
+
+        // Seleção única (Identidade Visual, Quem Aparece, Banco de Mídia)
+        document.querySelectorAll('[data-single]').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            const field = btn.getAttribute('data-single');
+            const value = btn.getAttribute('data-value');
+            state.data[field] = value;
+            hydrateFormFromState();
+            saveState();
+            if (field === 'bancoMidia' && value === 'Sim') {
+              const linkInput = document.getElementById('bancoMidiaLink');
+              if (linkInput) linkInput.focus();
+            }
+          });
+        });
+
+        // Checklist (Etapa 5)
+        document.querySelectorAll('[data-check]').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            const key = btn.getAttribute('data-check');
+            state.data.checklist[key] = !state.data.checklist[key];
+            hydrateFormFromState();
+            saveState();
+          });
+        });
+
+        // Navegação pelas abas de etapa
+        document.querySelectorAll('[data-goto-step]').forEach(function (tab) {
+          tab.addEventListener('click', function () {
+            const targetStep = Number(tab.getAttribute('data-goto-step'));
+            if (targetStep === state.step) return;
+            if (targetStep > 1 && state.step === 1 && !validateStep(1)) return;
+            state.step = targetStep;
+            saveState();
+            renderView();
+            scrollTopSmooth();
+          });
+        });
+
+        // Botão Anterior
+        els.btnPrev.addEventListener('click', function () {
+          if (state.step > 1) {
+            state.step -= 1;
+            saveState();
+            renderView();
+            scrollTopSmooth();
+          }
+        });
+
+        // Botão Próximo / Finalizar
+        els.btnNext.addEventListener('click', function () {
+          if (!validateStep(state.step)) return;
+          if (state.step < TOTAL_STEPS) {
+            state.step += 1;
+            saveState();
+            renderView();
+            scrollTopSmooth();
+          } else {
+            state.completed = true;
+            saveState();
+            renderView();
+            scrollTopSmooth();
+            showToast('Resumo gerado! Pronto para copiar, enviar ou imprimir.', 'success');
+          }
+        });
+
+        // Evita submit acidental com Enter em inputs
+        document.getElementById('briefing-form').addEventListener('submit', function (e) {
+          e.preventDefault();
+        });
+
+        // Editar respostas a partir da tela final
+        els.btnEditAnswers.addEventListener('click', function () {
+          state.completed = false;
+          saveState();
+          renderView();
+          scrollTopSmooth();
+        });
+
+        // Limpar rascunho
+        function resetAllBriefing() {
+          const confirmed = window.confirm('Deseja limpar todas as respostas preenchidas e começar novamente?');
+          if (!confirmed) return;
+          state = createDefaultState();
+          clearSavedState();
+          clearStep1Errors();
+          hydrateFormFromState();
+          renderView();
+          scrollTopSmooth();
+          showToast('Formulário limpo com sucesso.', 'success');
+        }
+
+        els.btnClearDraft.addEventListener('click', resetAllBriefing);
+        els.btnNewBriefing.addEventListener('click', resetAllBriefing);
+
+        // Ações da tela final
+        els.btnCopySummary.addEventListener('click', handleCopySummary);
+        els.btnPrintPdf.addEventListener('click', function () {
+          window.print();
+        });
+      }
+
+      /* ============================================================
+         INICIALIZAÇÃO
+         ============================================================ */
+      loadState();
+      hydrateFormFromState();
+      bindEvents();
+      renderView();
+    })();
+  </script>
+</body>
+</html>
